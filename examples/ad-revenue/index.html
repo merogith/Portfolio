@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ad revenue simulator · Meriç Erler</title><link rel="icon" href="../../icon.svg" type="image/svg+xml"><style>
+*{box-sizing:border-box}
+:root{--ink:#142b46;--blue:#214fc6;--mute:#4a6078;--rule:#cedde7;--mint:#9fe3ce;--sea:#026151;--mist:#edf4f8;--red:#a23536;--gold:#ffbd55;font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;color:var(--ink);background:#f7fafc;font-size:16px;line-height:1.55;font-variant-numeric:tabular-nums}
+body,h1,h2,h3,p,figure,dl,dd,ol,ul{margin:0}body{padding-bottom:32px}
+h1,h2,h3,.brand{font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;line-height:1.1;letter-spacing:-.03em}
+h1{font-size:clamp(2rem,4.2vw,3.2rem);font-weight:770;margin:0 0 12px;outline:none}
+h2{font-size:1.42rem;margin:0 0 10px}h3{font-size:1.08rem;margin:0 0 7px}b,strong,dt{font-weight:670}p+p,.copy ul,.copy ol{margin-top:10px}
+li+li{margin-top:7px}ul,ol{padding-left:22px}a{color:var(--blue);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}small,.small,footer{font-size:.88rem;line-height:1.5;color:var(--mute)}
+button,input,textarea,select{font:inherit;color:inherit}button,select{cursor:pointer}button{border:none;background:none;line-height:1.3;font-weight:650;transition:background .12s,color .12s}button:disabled{opacity:.6;cursor:default}
+button:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #bc6211;outline-offset:3px}
+button,input,select{touch-action:manipulation}
+[hidden]{display:none!important}.wrap{width:min(1080px,92%);margin:auto}header{background:#fff;border-bottom:1px solid var(--rule)}
+.top,.stack,.spread,.links,.brand,.buttons,nav,.right,.line{display:flex;align-items:center;gap:12px}
+.top,.spread{justify-content:space-between}.top{min-height:75px}.brand{font-size:1.24rem;font-weight:750}.brand svg{width:37px}.brand span{color:var(--mute);font-size:.96rem;font-weight:540;border-left:1px solid var(--rule);padding:4px 0 4px 14px;letter-spacing:0}
+.buttons,.spread,.links{flex-wrap:wrap}.ghost,.primary,.option,.subtle{padding:12px 19px;border-radius:10px;display:inline-flex;justify-content:center;align-items:center;gap:9px;min-height:44px}
+.ghost,.option{border:1px solid #bdcfe0;background:white}.ghost:hover,.option:hover,.subtle:hover{background:#e8f0fa}.primary{background:var(--blue);color:white}.primary:hover{background:#153ea8}
+.subtle{color:#254ead;padding-inline:12px}.top .ghost,.top .subtle{font-size:.92rem;padding:9px 13px;min-height:39px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}nav button{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--mute);padding:13px 0 15px;position:relative;font-size:1rem}
+nav button[aria-current]{color:var(--blue)}nav button[aria-current]:after{content:"";position:absolute;bottom:-1px;height:4px;left:0;right:0;border-radius:4px 4px 0 0;background:var(--blue)}
+nav i{font-style:normal;width:27px;height:27px;line-height:27px;background:var(--mist);border-radius:50%;font-size:.88rem}nav [aria-current] i{background:var(--blue);color:#fff}
+nav button:hover{color:var(--blue)}
+.intro{margin:33px 0 23px}.intro p{max-width:79ch;font-size:1.1rem;line-height:1.5;color:#394f67}
+.stage,.panel{background:#fff;border:1px solid var(--rule);border-radius:20px;overflow:hidden}.stage{display:grid;grid-template-columns:35% 1fr}.panel{padding:27px 30px}
+.scene{background:#bfede5;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;padding:26px 15px;position:relative;isolation:isolate;overflow:hidden}
+.scene:before,.scene:after{content:"";position:absolute;z-index:-1;width:380px;height:380px;border:1px solid #8ccfbd;border-radius:27%;transform:rotate(36deg);left:-190px;top:-104px}
+.scene:after{top:auto;left:auto;right:-260px;bottom:-125px;background:#aae4d6}
+.phone{background:#22366a;border-radius:33px;border:7px solid #132742;width:208px;box-shadow:0 11px 0 #40897c28;padding:13px 13px 18px;text-align:center;position:relative;color:white}
+.speaker{width:57px;height:6px;border-radius:20px;background:#121e3a;margin:-3px auto 15px}
+.phone .level{font-size:.88rem;font-weight:680;display:flex;justify-content:space-between;align-items:center}.level span{color:#ffd479}
+.board{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:7px;background:#142653;border-radius:12px;margin:12px auto 13px}
+.tile{border-radius:6px;aspect-ratio:1;box-shadow:inset 0 -3px #0002,inset 0 2px #fff5;display:grid;place-items:center}
+.tile:after{content:"";width:36%;height:36%;border-radius:50%;border:2px solid #fff9}
+.t0{background:#46c3aa}.t1{background:#9077f1}.t1:after{border-radius:2px;transform:rotate(45deg)}.t2{background:var(--gold)}.t2:after{background:#fffa;border:none;border-radius:2px}.t3{background:#f0847d}.t3:after{border-radius:50% 50% 50% 0;transform:rotate(-45deg)}.t4{box-shadow:inset 0 2px 3px #0e153466;background:#22366a}.t4:after{display:none}
+.phone p{color:#fff;font-size:.95rem;font-weight:650}.mock{font-weight:700;font-size:.87rem;background:var(--gold);color:#142b46;border-radius:11px;margin:10px 0 0;box-shadow:0 3px 0 #bf782a;padding:9px 0}.mock.off{color:#e0e9ff;background:#354f81;box-shadow:none}.mock.show{background:#abf4d0;box-shadow:0 3px 0 #208374}
+.scene figcaption{font-size:.9rem;max-width:32ch;text-align:center;font-weight:550;color:#204e4a}
+.demo{padding:25px 31px}.demo h2{margin-bottom:0}
+.segment{display:inline-flex;gap:3px;padding:4px;background:var(--mist);border-radius:11px}.segment button{font-size:.9rem;min-height:35px;padding:7px 13px;border-radius:8px;color:#425875}
+.segment button[aria-pressed=true]{background:white;color:#1c45ad;box-shadow:0 1px 5px #223a5b26}
+.segment button:hover{color:#0a3899}
+.explain{color:var(--mute);margin:10px 0 15px;min-height:3em;font-size:.96rem}.bid{display:grid;grid-template-columns:83px minmax(60px,1fr) 106px;gap:12px;align-items:center;margin-top:8px;font-size:.94rem}
+.track{background:#f2f6fa;border-radius:6px}.bar{display:flex;justify-content:flex-end;align-items:center;padding-right:10px;height:36px;border-radius:6px;background:#d6e4f9;font-weight:700}
+.won .bar{background:#2452c7;color:white}.won strong,.pos{color:var(--sea)}.lost .bar{background:#e5e9ef;color:#536379}
+.lost strong,.neg{color:var(--red)}.bid strong{font-size:.87rem}.floor{margin:19px 0 15px;padding-top:14px;border-top:1px solid var(--rule)}.floor label{display:flex;align-items:center;gap:8px}
+.callout,.result{background:#e6f6f1;border-radius:12px;color:#11463e;padding:15px 18px;line-height:1.48;font-size:.96rem}.callout{background:#e9f1fb;color:#213e68}.result.no{background:#fff3dc;color:#70400e}.result b{display:block;font-size:1.02rem;margin-bottom:3px}
+.demo .buttons{gap:9px;margin-top:14px}.demo .buttons button{font-size:.94rem;padding:9px 14px;min-height:40px}
+details{border-bottom:1px solid var(--rule);padding:0 3px}
+summary{cursor:pointer;font-weight:650;list-style:none;padding:17px 0;display:flex;gap:20px;justify-content:space-between;align-items:center}
+summary::-webkit-details-marker{display:none}summary:after{content:"+";font-size:1.3rem;line-height:1;color:var(--blue);font-weight:500}details[open] summary:after{content:"−"}
+.copy{max-width:83ch;color:#374f69;padding:0 0 20px;line-height:1.6}.copy b{color:var(--ink)}.notes{margin-top:9px}
+.end{margin:25px 0 10px}.right{justify-content:flex-end}.columns{display:grid;grid-template-columns:1fr 1fr;gap:24px}.gap{margin-top:22px}
+.dark{color:#fff;background:var(--ink);border:0}.dark .small,.dark small{color:#c6d9eb}.dark h2{color:#b6f2dc}
+.money{font-size:2.55rem;font-weight:720;letter-spacing:-.04em;margin:8px 0 0;line-height:1.1}
+.funnel{margin-top:15px}.funnel div{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid #ffffff3b}.funnel span{color:#dfebf8}.funnel b{color:white;white-space:nowrap}.funnel div:last-child b{color:var(--mint)}
+input[type=range]{width:100%;margin:12px 0 6px;accent-color:var(--blue);cursor:pointer}output{color:var(--blue);font-weight:750}.slider{padding:12px 0 10px}.slider+.slider{border-top:1px solid var(--rule)}.slider label{font-weight:680}
+input[type=number],textarea,select{border:1px solid #adbed1;background:white;border-radius:8px;padding:9px 12px;max-width:100%}input[type=number]{width:120px}textarea{width:100%;display:block;min-height:105px;resize:vertical;margin:9px 0 14px}
+.quiz{margin-top:22px}.quiz label{display:block;margin:11px 0}.quiz .buttons{margin-bottom:10px}
+.tablebox{overflow:auto}table{width:100%;border-collapse:collapse;text-align:right;font-size:.98rem}
+th,td{padding:10px 12px;border-bottom:1px solid #dfe7ef}thead th{font-size:.89rem;background:var(--mist)}th:first-child{text-align:left}tbody th{font-weight:550}tr.focus{background:#e7f7f2}tr.focus th,tr.focus td{font-weight:700}.market{margin:7px 0 19px}.data{padding-top:22px}.data .small{margin-top:12px}
+.option{background:#fff;text-align:left;font-weight:580;font-size:.96rem}
+.option[aria-pressed=true]{border:2px solid var(--blue);padding:11px 18px;color:var(--blue);background:#f1f5ff}
+.exercise .buttons{margin:18px 0}.exercise h2{margin-bottom:12px}#feedback{margin-bottom:17px}
+#memoState{min-height:1.2em}
+footer{padding-top:20px;border-top:1px solid var(--rule);margin-top:26px}.links{column-gap:20px;row-gap:6px;font-size:.87rem;margin-top:10px}
+dialog{max-width:min(660px,94vw);max-height:85dvh;border:none;border-radius:18px;padding:0;color:var(--ink);background:white;box-shadow:0 20px 70px #112c4a26}
+dialog::backdrop{background:#0b1c36a1}.dialogtop{position:sticky;top:0;padding:14px 25px;background:white;border-bottom:1px solid var(--rule)}.dialogtop h2{margin:0}.dialogbody{padding:20px 25px}dt{color:#1d4699}dd{margin:2px 0 15px}.recap h3{margin-top:18px}.recap h3:first-child{margin-top:0}
+@media(max-width:850px){.demo,.panel{padding:20px}.stage{grid-template-columns:31% 1fr}.brand span{display:none}.columns{gap:15px}.scene{padding-inline:6px}.phone{width:min(205px,94%)}.bid{grid-template-columns:77px 1fr 92px;gap:8px}.wrap{width:94%}.intro{margin-top:26px}}
+@media(max-width:700px){.stage,.columns{grid-template-columns:1fr}.scene{flex-direction:row;gap:16px;padding:12px 17px}.scene figcaption{max-width:21ch;text-align:left}.phone{border-width:4px;flex-shrink:0;width:125px;border-radius:18px;padding:6px 8px 10px}.speaker,.phone p{display:none}.phone .level,.mock{font-size:.65rem}.board{margin:5px 0;gap:2px;padding:4px;border-radius:6px}.tile{border-radius:4px}.tile:after{border-width:1px}.mock{padding:5px 0;margin-top:4px;border-radius:6px}.top{min-height:59px;gap:4px}.brand{font-size:1rem;gap:6px}.brand svg{width:26px}.top .buttons{gap:2px}.top .subtle,.top .ghost{font-size:.82rem;padding:6px 9px;min-height:35px}
+nav{gap:3px}nav button{font-size:.85rem;flex-direction:column;gap:5px;padding:5px 0 9px}nav i{width:22px;height:22px;line-height:22px;font-size:.78rem}.intro{margin:22px 0 17px}.intro p{font-size:1rem}.demo,.panel{padding:17px}.spread{gap:9px}.data{padding-inline:12px}td,th{padding:9px 6px;font-size:.87rem}thead th{font-size:.79rem}.segment button{padding:6px 10px}.stage,.panel{border-radius:14px}.bid{font-size:.85rem;grid-template-columns:68px 1fr 82px;gap:6px}.bid strong{font-size:.77rem}.bar{min-width:37px;padding-right:6px;height:30px}.explain{min-height:0}.demo .buttons button{font-size:.85rem;padding:9px 10px}.buttons{gap:7px}.end .primary,.end .subtle{font-size:.92rem;padding:10px}.end .small{display:none}.end{justify-content:flex-end}.end button:first-child:not(:only-child){margin-right:auto}.exercise .option{width:100%;justify-content:flex-start}.quiz .ghost{padding:10px}.copy{font-size:.96rem}h2{font-size:1.27rem}}
+.mock{width:100%;line-height:1.55}.mock:disabled{opacity:1}.mock:enabled:hover{background:#ffcf80}.mock:focus-visible{outline-color:white}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#printOnly{display:none}
+@page{size:A4;margin:16mm}
+@media print{body>*:not(#printOnly),dialog,dialog[open]{display:none!important}body{background:#fff;padding:0;font:11pt/1.45 "Segoe UI",sans-serif}#printOnly{display:block}#printOnly h1{font-size:24pt}#printOnly h3{font-size:13pt;margin-top:12pt}dialog::backdrop{display:none}}
+</style></head>
+<body>
+<header><div class="wrap">
+<div class="top">
+<div class="brand"><svg viewBox="0 0 42 39" aria-hidden="true"><rect x="1" y="2" width="17" height="17" rx="5" fill="#214fc6"/><rect x="22" y="2" width="17" height="17" rx="5" fill="#ffb238" transform="rotate(13 30 10)"/><rect x="1" y="22" width="17" height="16" rx="5" fill="#1caa90"/><path d="M22 30h16m-7-7 7 7-7 7" fill="none" stroke="#142b46" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Pebble Pop <span>Ad revenue simulator</span></div>
+<div class="buttons"><button class="subtle" data-dialog="terms">Glossary</button><button class="ghost" data-dialog="sheet">Recap</button></div></div>
+<nav aria-label="Simulator steps">
+<button data-go="0" aria-current="step"><i>1</i> One ad</button><button data-go="1"><i>2</i> The maths</button><button data-go="2"><i>3</i> Floor test</button>
+</nav></div></header>
+<main class="wrap">
+<section id="one" class="page">
+<div class="intro"><h1 tabindex="-1">Who gets to show the ad?</h1>
+<p>A player wants a hint in Pebble Pop, a fictional puzzle game. Try different minimum prices and see which networks can supply a rewarded ad.</p></div>
+<div class="stage">
+<figure class="scene">
+<div class="phone"><div class="speaker"></div><div class="level">Pebble Pop <span>Level 12</span></div><div class="board" aria-hidden="true"></div><p id="thought">Need a hint?</p><button class="mock" id="screen">▶ &nbsp; Watch for a hint</button></div>
+<figcaption id="caption">A rewarded ad gives the player a choice. They can watch for a hint or carry on playing.</figcaption>
+</figure>
+<div class="demo">
+<div class="spread"><h2>One ad request</h2><div class="segment" id="mode" role="group" aria-label="Demand type"><button aria-pressed="true" data-val="bid">Bidding</button><button aria-pressed="false" data-val="water">Waterfall</button></div></div>
+<p class="explain" id="explain"></p>
+<div id="bids"></div>
+<div class="spread floor" id="floorRow"><b>Bid floor <span class="small">(minimum CPM)</span></b><div class="segment" id="floor" role="group" aria-label="Minimum CPM"><button aria-pressed="true" data-val="0">Off</button><button aria-pressed="false" data-val="8">$8</button><button aria-pressed="false" data-val="10">$10</button></div></div>
+<div id="waterExplain" class="small floor" hidden>These prices are estimates. A high-ranked network may have no ad available when the game asks for one.</div>
+<div class="result" id="outcome" role="status"></div>
+<div class="buttons"><button class="primary" id="watch">Show the ad</button><button class="ghost" id="leave">Player leaves</button><button class="subtle" id="replay" hidden>Try again</button></div>
+</div></div>
+<div class="notes">
+<details><summary>Try the $8 and $10 floors. What changes?</summary><div class="copy">At $8, the $9 offer still qualifies. At $10, no offer qualifies. A floor filters out low prices. It cannot force advertisers to pay more. Try <b>Waterfall</b> to see why the top-ranked partner might get skipped. The two examples isolate each method to make them easier to see.</div></details>
+<details><summary>What is an ad unit? How is it different from a placement?</summary><div class="copy">
+<p><b>An ad unit</b> holds the settings for an app, platform and ad format. For example, <b>Pebble Pop • Android • Rewarded</b> gets an ID the developer uses when requesting ads.</p>
+<p><b>A placement</b> is the moment in the game where an ad is shown. Both <b>hint</b> and <b>extra_moves</b> can use that rewarded unit. Separate placement names help you compare player behaviour.</p>
+<p><b>Rewarded</b> means the player opts in for a benefit. Grant it when the reward event arrives. <b>Interstitials</b> are full-screen ads that fit natural breaks, such as a level ending. <b>Banners</b> occupy a strip of the screen and should leave the controls clear.</p></div></details>
+</div>
+<div class="spread end"><small>Fictional bids and player data</small><button class="primary" data-go="1">Calculate a day’s revenue</button></div>
+</section>
+<section class="page" hidden>
+<div class="intro"><h1 tabindex="-1">What is one player worth today?</h1><p>Start with 10,000 daily active users (DAU). Together they make 50,000 ad requests. Move one slider at a time to see how much the game earns per active user.</p></div>
+<div class="columns">
+<div class="panel">
+<div class="spread"><h2>Change the inputs</h2><button class="subtle" id="reset">Reset</button></div>
+<div class="slider"><label class="spread" for="load">Successful loads <output id="loadText" for="load"></output></label><input type="range" min="0" max="100" step="0.5" value="90" id="load"><div class="small">How often a request results in an ad ready to show.</div></div>
+<div class="slider"><label class="spread" for="show">Display rate <output id="showText" for="show"></output></label><input type="range" min="0" max="100" value="80" id="show"><div class="small">How many of the loaded ads players actually see.</div></div>
+<div class="slider"><label class="spread" for="cpm">eCPM <output id="cpmText" for="cpm"></output></label><input type="range" min="0" max="25" step=".5" value="10" id="cpm"><div class="small">The average amount earned per 1,000 impressions.</div></div>
+</div>
+<div class="panel dark" aria-live="polite">
+<h2>Ad revenue per daily active user</h2><div class="money" id="arp"></div><p class="small" id="per"></p>
+<div class="funnel" id="funnel"></div>
+</div></div>
+<div class="callout gap"><div id="formula"></div><div class="buttons" style="margin-top:12px"><button class="ghost" id="preset">Try the $8 floor results</button><button class="subtle" id="baseline">Return to baseline</button></div></div>
+<div class="notes"><details><summary>Which “fill rate” are we talking about?</summary><div class="copy"><p>Here we track <b>successful loads ÷ app requests</b>. One request can reach several networks. A bidder’s response rate measures how often it returns a bid. It can respond and still lose. Always specify the denominator.</p><p>If loads drop, check partner demand, floors and integration errors. If loads hold up but display rate drops, check the time to load, placement logic, player choices and failed displays.</p></div></details></div>
+<form id="check" class="panel quiz"><h2>Your turn</h2>
+<p>A different game shows 60,000 ads at a $5 eCPM to a community of 10,000 daily active users. Some players never see an ad.</p>
+<label for="guess">What is its ad ARPDAU, in dollars?</label><div class="buttons"><input id="guess" type="number" placeholder="0.000" step="any" min="0" required inputmode="decimal"><button type="submit" class="primary">Check answer</button><button type="button" class="ghost" id="solve">Show steps</button></div><div id="reply" role="status"></div></form>
+<div class="spread end"><button class="subtle" data-go="0">Back to one ad</button><button class="primary" data-go="2">Run the floor test</button></div>
+</section>
+<section class="page" hidden>
+<div class="intro"><h1 tabindex="-1">Would you keep the $8 floor?</h1>
+<p>You're the analyst for Pebble Pop. Half of new Android players keep the original settings. The other half get an $8 minimum CPM on rewarded hints. Decide what to tell the product team.</p></div>
+<details><summary>How the experiment works</summary><div class="copy">
+<p>Filtering low bids could raise revenue per active player if enough ads still load. Leave the control floor off. Keep the network mix, hint reward, frequency and placement the same.</p>
+<p>Compare the two groups overall and within each country. Track how many requests led to ads, how many ads players saw and how much the game earned per active player.</p>
+<p>This simulation follows one day of new players and counts how many returned the next day. Each player belongs to one market and one group. Rewarded hints are the only source of ad revenue.</p>
+</div></details>
+<div class="panel data gap">
+<div class="spread market"><div class="segment" id="market" role="group" aria-label="Market"><button data-val="All" aria-pressed="true">Both markets</button><button data-val="US" aria-pressed="false">US</button><button data-val="DE" aria-pressed="false">Germany</button></div><button class="ghost" id="csv">Download raw CSV</button></div>
+<div class="tablebox"><table aria-label="Fictional day zero ad results and next-day retention"><thead><tr><th>Metric</th><th>A · Off</th><th>B · $8</th><th>Change</th></tr></thead><tbody id="report"></tbody></table></div>
+<p class="small">D1 retention is the share of new players who come back the next day. “pp” means percentage points. All prices are USD. Changes use unrounded values.</p></div>
+<div class="notes"><details><summary>How can I check the maths in the CSV?</summary><div class="copy">Sum the two country rows for A and then for B. Calculate each group’s eCPM as 1,000 × total ad revenue ÷ total impressions. For ad ARPDAU, divide revenue by all active users in the group. Averaging the two country eCPMs gives each country equal weight even if impression counts differ.</div></details></div>
+<div class="panel exercise gap"><h2>Make your recommendation</h2>
+<p>Look at both markets, then each country. Which option would you choose for the full audience today?</p>
+<div class="buttons" role="group" aria-label="Recommendation" id="pick"><button class="option" data-val="push" aria-pressed="false">Roll out $8 everywhere</button><button class="option" data-val="hold" aria-pressed="false">Keep the control for now</button><button class="option" data-val="us" aria-pressed="false">Roll out in the US now</button></div>
+<div id="feedback" role="status" hidden></div>
+<label for="memo"><b>Write your three-sentence update</b></label><textarea id="memo" rows="4" placeholder="I recommend …&#10;The main driver was …&#10;Before changing anything else I would …"></textarea>
+<div class="spread"><small id="memoState">You can download your note with the case results.</small><button class="ghost" id="export">Save my brief</button></div>
+<details id="worked"><summary>Compare with a worked answer</summary><div class="copy">
+<p>“I’d leave the floor off. In this simulation, eCPM rose 20%, but we showed 25% fewer ads. That cut ad revenue per daily active user from 3.6¢ to 3.24¢, a 10% loss. Germany lost $40 while the US gained $4. I’d investigate lost German bids and validate the small US gain before rolling anything out.”</p>
+<p><b>Where the loss occurred.</b> Requests per player held at five and 80% of loaded ads still displayed. The loss is at the load stage. At $12 eCPM, B needed 30,000 impressions to match $360. It delivered 27,000.</p>
+<p><b>What is still uncertain.</b> Next-day retention rose by 0.3 percentage points overall. One cohort and these totals cannot establish a lasting benefit. Check random assignment, uncertainty at user level, day-seven retention, in-app purchases, latency and total revenue per assigned player over time. Avoid declaring a winner from a small country slice.</p>
+</div></details>
+</div>
+<div class="spread end"><button class="subtle" data-go="1">Back to the maths</button><button class="primary" data-dialog="sheet">Review the findings</button></div>
+</section>
+</main>
+<footer class="wrap">Meriç Erler · Fictional bids, players and revenue. This simulation runs entirely in your browser.<div class="links"><a href="../../">Portfolio</a><a href="https://github.com/merogith/Portfolio/tree/main/examples/ad-revenue">Source and data</a></div></footer>
+<dialog id="terms" aria-labelledby="termTitle"><div class="spread dialogtop"><h2 id="termTitle">Plain-English glossary</h2><button class="ghost" data-close>Close</button></div><div class="dialogbody"><dl>
+<dt>Publisher, advertiser and network</dt><dd>A publisher offers ad space in a game. Advertisers pay to reach players. A network helps match the two.</dd>
+<dt>Mediation</dt><dd>Choosing which network supplies an ad when several networks can compete for the same opportunity.</dd>
+<dt>Ad unit and placement</dt><dd>The ad unit is the configuration for a format in the app. A placement identifies where a player sees it, such as a hint offer.</dd>
+<dt>CPM, bidding, floor and waterfall</dt><dd>CPM is a price per 1,000 impressions. Bidders compete with live offers. A floor sets a minimum. A traditional waterfall calls partners in order using estimated prices.</dd>
+<dt>Request, attempt and response</dt><dd>The game requests an ad. A partner call is an attempt. A valid bid is a response. One app request can produce several attempts.</dd>
+<dt>Fill, load and impression</dt><dd>Bidder fill measures how often the bidder responds. A loaded ad is available. An impression means an ad appeared. A completed rewarded ad can also earn a player benefit.</dd>
+<dt>eCPM, DAU and ad ARPDAU</dt><dd>Effective CPM is realised ad revenue for every 1,000 impressions. Daily active users include people who saw no ads. Ad ARPDAU is daily ad revenue divided by DAU.</dd>
+<dt>Retention, IAP, LTV and UA</dt><dd>Retention tracks players who return. In-app purchases are player spending. Lifetime value estimates value across a player’s time with the game. User acquisition is how teams bring in new players.</dd>
+<dt>QA, SDK and latency</dt><dd>Quality assurance tests behaviour. A software development kit provides code for the app. Latency is delay, such as the wait for an ad to load.</dd>
+</dl></div></dialog>
+<dialog id="sheet" aria-labelledby="recapTitle"><div class="spread dialogtop"><h2 id="recapTitle">Ad revenue recap</h2><div class="buttons"><button class="primary" id="print">Print recap</button><button class="ghost" data-close>Close</button></div></div>
+<div class="dialogbody recap" id="recap"><h3>How the game picks an ad</h3>
+<p>In the bidding example, three networks offer a price at the same time. In the waterfall example, the game tries networks in order until one can supply an ad.</p>
+<h3>Trace one opportunity</h3>
+<p>Request → network attempts → loaded ad → displayed impression → revenue. A bid may lose. An ad may load and never appear. The player earns a reward when the game receives the reward event.</p>
+<h3>Keep these equations handy</h3>
+<ul><li>eCPM = ad revenue × 1,000 ÷ impressions</li><li>Ad revenue = impressions × eCPM ÷ 1,000</li><li>Ad ARPDAU = daily ad revenue ÷ all daily active users</li><li>Ad ARPDAU = impressions per daily active user × eCPM ÷ 1,000</li></ul>
+<h3>Why the higher price earned less</h3>
+<p>In a simulated test, 10,000 players in each arm generated 50,000 requests. With the floor off, 36,000 impressions at $10 earned $360. An $8 floor yielded 27,000 at $12 for $324. Loaded ads fell, display rate stayed at 80%, and ad ARPDAU fell 10%. Keep the floor off for now. Check Germany first and validate the US signal.</p>
+<h3>What to test next</h3>
+<p>Change one thing. Randomly assign players. Compare total results across partners, including people who saw no ads. Check the sample and uncertainty. Watch retention, in-app purchases, crashes and load time before rolling out.</p>
+</div></dialog>
+<div id="printOnly" class="recap"><h1>Ad revenue simulator · Meriç Erler</h1></div>
+<script>
+'use strict';
+const by=id=>document.getElementById(id);
+const many=sel=>[...document.querySelectorAll(sel)];
+const fmt=(n,d=0)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const usd=(n,d=2)=>'$'+fmt(n,d);
+const pages=many('.page'), tabs=many('nav button');
+many('[data-go]').forEach(x=>x.onclick=()=>{
+  const n=+x.dataset.go;
+  pages.forEach((s,i)=>s.hidden=i!==n);
+  tabs.forEach((t,i)=>i===n?t.setAttribute('aria-current','step'):t.removeAttribute('aria-current'));
+  pages[n].querySelector('h1').focus({preventScroll:true});window.scrollTo(0,0);
+});
+many('[data-dialog]').forEach(b=>b.onclick=()=>by(b.dataset.dialog).showModal());
+many('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+by('printOnly').innerHTML+=by('recap').innerHTML;
+by('print').onclick=()=>{by('sheet').close();window.print()};
+function group(id,cb){
+ const buttons=many('#'+id+' button');
+ buttons.forEach(b=>b.onclick=()=>{buttons.forEach(o=>o.setAttribute('aria-pressed',String(o===b)));cb(b.dataset.val)});
+}
+document.querySelector('.board').innerHTML=[1,0,2,3,2,1,2,0,0,1,3,0,4,0,3,2,1,0,1,2,3,3,1,2,0].map(n=>'<i class="tile t'+n+'"></i>').join('');
+let auction='bid',floor=0;
+function mediate(action='ready'){
+ const bid=auction==='bid', empty=bid&&floor>9,watch=action==='watch',left=action==='left',ready=!empty&&!watch&&!left;
+ by('floorRow').hidden=!bid;by('waterExplain').hidden=bid;
+ by('explain').textContent=bid?'Three networks bid at the same time. CPM means the price for 1,000 ad views, called impressions.':'Traditional networks get a turn in order. The first one that can supply an ad gets the opportunity.';
+ const nums=bid?[9,7,5]:[11,7,5];
+ by('bids').innerHTML=nums.map((v,i)=>{
+   const winner=bid?i===0&&!empty:i===1;
+   const lost=bid?v<floor:i===0;
+   const msg=winner?'Selected':lost?(bid?'Below floor':'No ad'):bid?'Lower bid':'Not called';
+   return '<div class="bid '+(winner?'won':lost?'lost':'')+'"><span>Network '+('ABC'[i])+'</span><div class="track"><div class="bar" style="width:'+v/nums[0]*100+'%">$'+v+'</div></div><strong>'+msg+'</strong></div>';
+ }).join('');
+ const result=by('outcome');result.className='result'+(empty||left?' no':'');
+ result.innerHTML=empty?'<b>No ad loads. Revenue is $0.</b>The highest offer is $9. A $10 floor excludes every bid. Turn the floor off or select $8 to try again.':
+ watch?(bid?'<b>1 impression earns $0.009</b>$9 ÷ 1,000 = $0.009. In this example the player finishes the ad, the reward event arrives and the game gives one hint.':'<b>1 impression, estimated at $0.007</b>Network B supplied the ad. Its $7 ranking CPM gives an estimate. Check actual reported revenue to measure what it earned.'):
+ left?'<b>1 load, 0 impressions, $0 earned</b>The player left before the ad appeared. A loaded ad does not guarantee revenue.':
+ bid?'<b>Network A has an ad ready.</b>'+(floor?'The $8 minimum removed the two lower bids. ':'The highest offer is $9 per 1,000 views. ')+'What happens if the player leaves?':
+ '<b>Network B has an ad ready.</b>A had no ad, so the game tried B. B filled the request. C never got called.';
+ by('thought').textContent=watch?'Hint earned!':left?'Session ended':empty?'Keep playing':'Need a hint?';
+ by('screen').className='mock'+(watch?' show':left||empty?' off':'');
+ by('screen').textContent=watch?'✓  +1 hint':left?'Game closed':empty?'Hint unavailable':'▶  Watch for a hint';
+ by('caption').textContent=watch?'The ad was displayed and the player earned a hint.':empty?'There is no ad to offer. The game should let the player continue.':left?'The ad was ready, but the player never saw it.':'A rewarded ad gives the player a choice. They can watch for a hint or carry on playing.';
+ by('screen').disabled=!ready;
+ by('watch').hidden=by('leave').hidden=!ready;
+ by('replay').hidden=ready;
+ by('replay').textContent=empty?'Turn floor off':'Try again';
+}
+group('mode',v=>{auction=v;mediate()});group('floor',v=>{floor=+v;mediate()});
+by('screen').onclick=by('watch').onclick=()=>mediate('watch');by('leave').onclick=()=>mediate('left');
+by('replay').onclick=()=>{if(auction==='bid'&&floor>9)by('floor').firstElementChild.click();else mediate()};mediate();
+function compute(){
+ const load=+by('load').value,display=+by('show').value,cpm=+by('cpm').value;
+ const loads=500*load,imp=Math.round(loads*display/100),rev=imp*cpm/1000,arp=rev/10000;
+ by('loadText').textContent=load+'%';by('showText').textContent=display+'%';by('cpmText').textContent=usd(cpm);
+ by('arp').textContent=usd(arp,5).replace(/0$/,'');
+ by('per').textContent='About '+fmt(arp*100,2)+' cents per player today, including players who saw no ads.';
+ const data=[['Daily active users','10,000'],['Ad requests','50,000'],['Ads loaded',fmt(loads)],['Impressions',fmt(imp)],['Impressions per user',fmt(imp/10000,3)],['Daily ad revenue',usd(rev)]];
+ by('funnel').innerHTML=data.map(a=>'<div><span>'+a[0]+'</span><b>'+a[1]+'</b></div>').join('');
+ const difference=rev-360;
+ const change=difference===0?'The current total matches the $360 daily baseline. Try the simulated floor results to see what changes.':'That’s '+usd(Math.abs(difference))+(difference>0?' more':' less')+' than the $360 baseline ('+fmt(Math.abs(difference)/3.6,1)+'% '+(difference>0?'higher':'lower')+').';
+ by('formula').innerHTML=''+fmt(imp)+' impressions × '+usd(cpm)+' ÷ 1,000 = '+usd(rev)+'. Divide that by 10,000 active users to get <b>'+by('arp').textContent+' ad ARPDAU</b>.<br>'+(imp?change:'No impressions means no ad revenue. With no views you cannot calculate a realised eCPM. Your slider shows an assumed price.');
+}
+['load','show','cpm'].forEach(id=>by(id).oninput=compute);
+by('preset').onclick=()=>{by('load').value=67.5;by('show').value=80;by('cpm').value=12;compute()};
+by('baseline').onclick=by('reset').onclick=()=>{by('load').value=90;by('show').value=80;by('cpm').value=10;compute()};compute();
+const steps='60,000 ÷ 1,000 × $5 = $300. Divide $300 by 10,000 daily active users to get $0.03, or 3 cents.';
+by('check').onsubmit=e=>{e.preventDefault();const n=+by('guess').value;const ok=Math.abs(n-0.03)<0.000001;
+by('reply').className=ok?'result':'result no';by('reply').textContent=ok?'Correct. '+steps:n===3?'You have the answer in cents. Convert it to dollars.':n===300?'That is the total ad revenue. Divide by every daily active user.':'Try dividing impressions by 1,000 first. Multiply by $5, then divide by the number of users.'};
+by('solve').onclick=()=>{by('reply').className='callout';by('reply').textContent=steps};
+by('guess').oninput=()=>{by('reply').textContent='';by('reply').className=''};
+const raw=[
+ ['US','A',0,5000,25000,22500,18000,234,1800],
+ ['US','B',8,5000,25000,21250,17000,238,1820],
+ ['DE','A',0,5000,25000,22500,18000,126,1600],
+ ['DE','B',8,5000,25000,12500,10000,86,1610]
+];
+function metrics(country,arm){
+ const rows=raw.filter(r=>(country==='All'||r[0]===country)&&r[1]===arm);
+ const [d,r,l,i,v,k]=[3,4,5,6,7,8].map(n=>rows.reduce((s,row)=>s+row[n],0));
+ return [d,r,l,l*100/r,i*100/l,i,i/d,1000*v/i,v,v/d,k*100/d];
+}
+const labels=['Daily active users','Ad requests','Ads loaded','Loads / requests','Display rate','Impressions','Views per user','eCPM','Ad revenue','Ad ARPDAU','D1 retention'];
+function report(country){
+ const a=metrics(country,'A'),b=metrics(country,'B');
+ by('report').innerHTML=labels.map((label,j)=>{
+ const pp=[3,4,10].includes(j),delta=pp?b[j]-a[j]:(b[j]/a[j]-1)*100;
+ const f=v=>pp?fmt(v,1)+'%':j===9?usd(v,4):j===8?usd(v,0):j===7?usd(v):fmt(v,j===6?2:0);
+ const diff=(delta>0?'+':delta<0?'−':'')+fmt(Math.abs(delta),1)+(pp?' pp':'%');
+ return '<tr class="'+(j===9?'focus':'')+'"><th scope="row">'+label+'</th><td>'+f(a[j])+'</td><td>'+f(b[j])+'</td><td class="'+(delta>0?'pos':delta<0?'neg':'')+'">'+diff+'</td></tr>';
+ }).join('');
+}
+group('market',report);report('All');
+const getFile=(name,body,type)=>{
+ const url=URL.createObjectURL(new Blob([body],{type:type+';charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+};
+by('csv').onclick=()=>getFile('Pebble-Pop.csv','country,arm,floor_usd_cpm_0_is_off,day0_new_active_users,app_requests,successful_loads,impressions,ad_revenue_usd,users_returning_day1\r\n'+raw.map(r=>r.join(',')).join('\r\n')+'\r\n','text/csv');
+const decisions={push:'Look at impressions too. A higher average price cannot compensate for all the lost views. Check the Ad ARPDAU row for both markets.',hold:'Good call for now. We lost $36 overall at the same number of active users. Check which country drove the drop and whether players kept returning.',us:'The US gain was $4 on $234. One cohort is too little evidence to roll out on that basis. Treat it as a lead for a follow-up test.'};
+let pick='No selection yet';
+group('pick',v=>{pick=document.querySelector('#pick [aria-pressed=true]').textContent;const f=by('feedback');f.hidden=false;f.className=v==='hold'?'result':'result no';f.textContent=decisions[v]});
+by('memo').oninput=()=>by('memoState').textContent='Download your brief before closing this page.';
+by('export').onclick=()=>{getFile('Pebble-Pop-brief.txt',['Pebble Pop | Simulated floor test','Android rewarded hints | $8 floor vs. floor off','My choice: '+pick,'',by('memo').value.trim()||'No note added.','','A: 10,000 DAU | 36,000 impressions | $10 eCPM | $360 revenue | $0.036 ad ARPDAU','B: 10,000 DAU | 27,000 impressions | $12 eCPM | $324 revenue | $0.0324 ad ARPDAU','Revenue change: US +$4, Germany -$40. D1 retention: A 34%, B 34.3%.','Single simulated cohort. Long-term impact is unknown.'].join('\r\n'),'text/plain');by('memoState').textContent='Brief prepared. Check your browser downloads.'};
+
+</script></body></html>

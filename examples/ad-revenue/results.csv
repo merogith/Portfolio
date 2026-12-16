@@ -1,0 +1,5 @@
+country,arm,floor_usd_cpm_0_is_off,day0_new_active_users,app_requests,successful_loads,impressions,ad_revenue_usd,users_returning_day1
+US,A,0,5000,25000,22500,18000,234,1800
+US,B,8,5000,25000,21250,17000,238,1820
+DE,A,0,5000,25000,22500,18000,126,1600
+DE,B,8,5000,25000,12500,10000,86,1610
