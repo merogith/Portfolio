@@ -1,5 +1,7 @@
 # Leaguebound · Testing overtime rules
 
+[Play the browser alpha](https://merogith.github.io/leaguebound/) · [Game repository](https://github.com/merogith/leaguebound)
+
 I changed the overtime rules in a local auto-battler prototype to reduce drawn battles. I ran 100 full bot leagues under each version, starting both versions with the same 100 random seeds.
 
 | Measure | Original rules | Revised rules |

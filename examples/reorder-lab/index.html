@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare two ways of predicting repeat grocery purchases using four weeks of historical data.">
+  <title>Reorder Lab · Meriç Erler</title>
+  <link rel="icon" href="../../icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <main class="page proof" id="main">
+    <nav aria-label="Portfolio navigation"><a href="../../#more-projects">← Portfolio</a></nav>
+    <h1>Reorder Lab</h1>
+    <p>Which groceries will a household buy again next week? I compared a model with a rule that ranks items by purchase frequency.</p>
+
+    <h2>Correct predictions over four weeks</h2>
+    <p id="result" aria-live="polite">With 100 picks each Monday, the model got 271 of 400 predictions right (67.75%). The frequency rule got 239 (59.75%). That’s 32 more correct predictions, a gain of 8 percentage points.</p>
+    <figure>
+      <div class="preview dashboard-excerpt">
+        <label for="picks" id="control" hidden>Weekly picks per method
+          <select id="picks">
+            <option>25</option><option>50</option><option selected>100</option>
+            <option>150</option><option>200</option><option>250</option><option>300</option>
+          </select>
+        </label>
+        <table aria-label="Correct predictions by week and ranking method">
+          <thead>
+            <tr><th scope="col">Week</th><th scope="col">Model</th><th scope="col">Rule</th><th scope="col">Extra</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">27 Nov</th><td>73</td><td>64</td><td>+9</td></tr>
+            <tr><th scope="row">4 Dec</th><td>65</td><td>60</td><td>+5</td></tr>
+            <tr><th scope="row">11 Dec</th><td>54</td><td>41</td><td>+13</td></tr>
+            <tr><th scope="row">18 Dec</th><td>79</td><td>74</td><td>+5</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figcaption>2017 · A hit means the household bought the exact item again within seven days.</figcaption>
+    </figure>
+
+    <h2>How I tested the model</h2>
+    <p>I prepared receipts in Databricks with Spark SQL and trained a gradient boosting model on 12 earlier weeks. Both methods used 84 days of history and picked at most one item per household each Monday.</p>
+
+    <h2>Which week made the biggest difference?</h2>
+    <p><span id="best">The week of 11 Dec accounted for 13 of the model’s 32 extra correct predictions.</span> Households can appear in several weeks. To learn whether reminders increase sales, I’d run a separate test with a control group.</p>
+    <ul class="links">
+      <li><a href="weekly.csv" download>Weekly totals (CSV)</a></li>
+      <li><a href="https://github.com/merogith/Portfolio/tree/main/examples/reorder-lab">Method and Python code</a></li>
+      <li><a href="https://bradleyboehmke.github.io/completejourney/articles/completejourney.html">Data source</a></li>
+    </ul>
+  </main>
+  <script>
+    // Each pair contains the model and frequency hits, in the order of the four weeks above.
+    const results = {
+      25: [[17,16],[18,17],[15,12],[21,20]],
+      50: [[36,31],[31,28],[29,19],[42,39]],
+      100: [[73,64],[65,60],[54,41],[79,74]],
+      150: [[108,97],[90,90],[75,68],[106,100]],
+      200: [[139,131],[117,109],[101,93],[136,121]],
+      250: [[166,150],[133,130],[125,114],[160,144]],
+      300: [[191,180],[158,153],[142,134],[183,172]]
+    };
+    const picks = document.querySelector('#picks');
+    const rows = document.querySelectorAll('tbody tr');
+    const format = new Intl.NumberFormat('en-US', {maximumFractionDigits: 2});
+    function showResults() {
+      const weekly = results[picks.value];
+      const total = weekly.length * Number(picks.value);
+      let model = 0, rule = 0;
+      weekly.forEach(([m, f], i) => {
+        model += m;
+        rule += f;
+        const cells = rows[i].cells;
+        cells[1].textContent = m;
+        cells[2].textContent = f;
+        cells[3].textContent = (m > f ? '+' : '') + (m - f);
+      });
+      const pct = count => format.format(count * 100 / total);
+      const differences = weekly.map(([m, f]) => m - f);
+      const largest = Math.max(...differences);
+      const week = rows[differences.indexOf(largest)].cells[0].textContent;
+      document.querySelector('#best').textContent =
+        `The week of ${week} accounted for ${largest} of the model’s ${model-rule} extra correct predictions.`;
+      document.querySelector('#result').textContent =
+        `With ${picks.value} picks each Monday, the model got ${model} of ${format.format(total)} predictions right (${pct(model)}%). ` +
+        `The frequency rule got ${rule} (${pct(rule)}%). That’s ${model-rule} more correct predictions, a gain of ${pct(model-rule)} percentage points.`;
+    }
+    picks.addEventListener('change', showResults);
+    showResults();
+    document.querySelector('#control').hidden = false;
+  </script>
+</body>
+</html>
